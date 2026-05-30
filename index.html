@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Veil of Life — a birth lottery across all living things</title>
+<meta name="description" content="If you were drawn at random from every living thing that has ever existed on Earth, what would you be? A nested series of conditional lotteries, culminating in Mollick's Veil of History.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">The Veil of <b>Life</b></div>
+  <nav>
+    <a href="#navigator">Explorer</a>
+    <a href="#emergence">Timeline</a>
+    <a href="#draw">Draw</a>
+    <a href="#method">Method</a>
+    <a href="https://veil-of-history.netlify.app" target="_blank" rel="noopener">Veil of History ↗</a>
+  </nav>
+</div>
+
+<!-- ============ JACKPOT METER (fixed) ============ -->
+<div id="jackpotMeter" class="jackpot-meter">
+  <div class="jm-label kicker">Your odds of landing here</div>
+  <div class="jm-value mono" id="jmValue">1 in 1</div>
+  <div class="jm-analogy" id="jmAnalogy">You exist. Start here.</div>
+  <div class="jm-bar-wrap"><div class="jm-bar" id="jmBar" style="width:100%"></div></div>
+</div>
+
+<!-- ============ HERO ============ -->
+<header class="hero wrap">
+  <div class="glow"></div>
+  <div class="eyebrow kicker">A thought experiment, with arithmetic</div>
+  <h1 class="display">
+    <span class="l">Forget who you are.</span>
+    <span class="l">You are a ticket drawn</span>
+    <span class="l">from every <span class="ember">living thing</span></span>
+    <span class="l">that has ever existed.</span>
+  </h1>
+  <p class="lede">Behind a universal veil of ignorance, you could be born as any organism that has ever lived — weighted not by the centuries, but by the sheer number of individual lives. So what would you almost certainly be?</p>
+  <div class="bignum">
+    <div class="n mono" id="counter">10<sup>41</sup></div>
+    <div class="cap">individual organism-lives in the history of Earth &nbsp;·&nbsp; you are one random draw among them</div>
+  </div>
+  <div class="hero-hint reveal">
+    <span class="mono" style="font-size:13px;color:var(--bone-faint)">The answer is at the top of the tree below. Navigate down to see how improbable your existence is — step by step.</span>
+  </div>
+  <div class="scrollcue">explore<span>↓</span></div>
+</header>
+
+<div class="rule"></div>
+
+<!-- ============ NAVIGATOR ============ -->
+<section id="navigator" class="wrap">
+  <div class="shead reveal">
+    <div class="kicker"><span class="idx">I.</span> &nbsp;The Nested Lottery</div>
+    <h2 class="display">Navigate the tree of life.</h2>
+    <p>At each level, click a branch to ask: <em>given I am this type of organism, what is my most probable life?</em> The jackpot meter tracks how improbable your current position is against the full baseline of all life.</p>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb reveal" id="breadcrumb">
+    <span class="bc-item bc-root active" data-id="all_life">All Life</span>
+  </div>
+
+  <!-- Main navigator layout -->
+  <div class="nav-layout">
+    <!-- Left: vignette card -->
+    <div class="nav-left">
+      <div class="vignette-card reveal" id="vignetteCard">
+        <!-- populated by app.js -->
+      </div>
+    </div>
+
+    <!-- Right: children list -->
+    <div class="nav-right">
+      <div class="children-list reveal" id="childrenList">
+        <!-- populated by app.js -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ============ EMERGENCE TIMELINE ============ -->
+<section id="emergence" class="wrap">
+  <div class="shead reveal">
+    <div class="kicker"><span class="idx">II.</span> &nbsp;When each group appeared</div>
+    <h2 class="display">3.8 billion years of arrivals.</h2>
+    <p>Each group's appearance on Earth, on a logarithmic timescale. The recency of complex life — and how many microbial lives accumulated before it — is the visual argument for the lottery's result.</p>
+  </div>
+
+  <div class="emergence-timeline reveal" id="emergenceTimeline">
+    <!-- populated by app.js -->
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ============ DRAW A LIFE ============ -->
+<section id="draw" class="wrap">
+  <div class="shead reveal">
+    <div class="kicker"><span class="idx">III.</span> &nbsp;Draw a life</div>
+    <h2 class="display">Sample from the full distribution.</h2>
+    <p>Each draw is a weighted random pick across all organism-lives ever on Earth. The result is almost always the same. Keep drawing to see how rarely the lottery produces anything complex.</p>
+  </div>
+
+  <div class="draw reveal">
+    <div class="row">
+      <div class="left">
+        <p style="color:var(--bone-dim);max-width:36ch;line-height:1.6">Draw from <span id="drawLevelLabel" style="color:var(--gold)">All Life</span>. Navigate the tree above to draw at a specific level.</p>
+        <div style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+          <button class="btn" id="drawBtn">Draw a life</button>
+          <button class="btn" id="drawHumanBtn" style="background:var(--panel-2);color:var(--bone);border:1px solid var(--gold);box-shadow:none">Draw from Homo sapiens only</button>
+        </div>
+        <div class="tally" id="drawTally" style="margin-top:22px"></div>
+      </div>
+      <div class="ticket empty" id="ticket">
+        <div class="verdict" style="color:var(--bone-faint);font-style:italic;font-family:'Newsreader',serif;font-weight:400">Your draw will appear here.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ============ METHODOLOGY ============ -->
+<section id="method" class="wrap">
+  <div class="shead reveal">
+    <div class="kicker"><span class="idx">IV.</span> &nbsp;Methodology</div>
+    <h2 class="display">How the lottery is counted.</h2>
+  </div>
+
+  <div class="method reveal">
+    <h3>The core formula</h3>
+    <p style="color:var(--bone-dim);margin-bottom:16px">For each taxonomic group, the probability of drawing a life at that level is:</p>
+    <div class="eq">P(group) = totalLives(group) / totalLives(all life) ≈ totalLives(group) / 10⁴¹</div>
+    <p style="color:var(--bone-dim);margin-bottom:24px">The conditional probability of a specific life within a group is computed by the same logic, recursively, at each level of the tree.</p>
+
+    <h3 style="margin-top:28px">Defining "one life"</h3>
+    <p style="color:var(--bone-dim);margin-bottom:12px">The unit problem: for organisms that reproduce by division (bacteria, most unicellular life), what counts as one life?</p>
+    <ul class="assump">
+      <li><b>Bacteria & archaea:</b> One life runs from cell division (birth) to the next division, lysis, or starvation (death). This produces lifespans of hours to weeks and is internally consistent.</li>
+      <li><b>Multicellular organisms:</b> One life is straightforward — from birth/hatching to death of the individual organism.</li>
+      <li><b>Fungi:</b> Excluded from cumulative probability calculation. A mycelium network is one organism but may persist for thousands of years across hectares. No coherent "life" unit is definable. Fungi appear in the tree as a noted exception.</li>
+    </ul>
+
+    <h3 style="margin-top:28px">Uncertainty</h3>
+    <p style="color:var(--bone-dim);margin-bottom:12px">All microbial life-counts carry uncertainty spanning 1–3 orders of magnitude. Even if the bacterial estimate is off by a factor of 1,000, the conclusion does not change: bacteria overwhelmingly dominate the draw. The jackpot meter shows exponent ranges for microbial nodes.</p>
+
+    <h3 style="margin-top:28px">The Mollick constraint</h3>
+    <p style="color:var(--bone-dim);margin-bottom:12px">The Homo sapiens leaf node does not re-estimate human history. It references Ethan Mollick's <em>Veil of History</em> model (<code>window.VEIL_MODEL</code>) directly. All statistics at the human level — the 81% before 1650, the 39% Neolithic, the 50% child mortality, the 16% modern life — are Mollick's numbers, from his sources, displayed by his logic.</p>
+    <p style="color:var(--bone-dim)"><em>The Veil of Life</em> is the prologue. <a href="https://veil-of-history.netlify.app" target="_blank" rel="noopener">The Veil of History</a> is the final chapter.</p>
+
+    <h3 style="margin-top:28px">Sources</h3>
+    <ul class="sources" style="margin-top:12px">
+      <li>Bar-On, Phillips & Milo (2018). "The Biomass Distribution on Earth." <em>PNAS.</em> — global biomass census by kingdom</li>
+      <li>Whitman, Coleman & Wiebe (1998). "Prokaryotes: the unseen majority." <em>PNAS.</em> — foundational estimate of ~10³⁰ prokaryotes</li>
+      <li>van den Hoogen et al. (2019). "Soil nematode abundance and functional group composition." <em>Nature.</em> — 4.4 × 10²⁰ globally</li>
+      <li>Irigoien et al. (2014). "Large mesopelagic fishes biomass and trophic efficiency in the open ocean." <em>Nature Communications.</em> — bristlemouths as most abundant vertebrate</li>
+      <li>Kallmeyer et al. (2012). "Global distribution of microbial abundance and biomass in subseafloor sediment." <em>PNAS.</em></li>
+      <li>Smetacek (1999). "Diatoms and the Ocean Carbon Cycle." <em>Protist.</em>; Tréguer et al. (2018). <em>Science.</em></li>
+      <li>Karner et al. (2001). "Archaeal dominance in the mesopelagic zone of the Pacific Ocean." <em>Nature.</em></li>
+      <li>Mollick, E. (2024). <em>The Veil of History</em>. — Population Reference Bureau (2022), Maddison Project, HYDE 3.x, UN WPP. All human-level statistics.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<footer class="wrap">
+  <div class="big">"The veil keeps falling, and beneath it, the probable life is always the same one."</div>
+  <p style="color:var(--bone-faint);margin-bottom:18px">— from the brainstorming session that generated this project</p>
+  <small>The Veil of Life extends <a href="https://veil-of-history.netlify.app" target="_blank" rel="noopener">Ethan Mollick's Veil of History</a> framework across all of life. Human-level data is Mollick's, sourced from PRB (2022), Maddison Project, HYDE 3.x, and UN WPP. All life-count figures are order-of-magnitude estimates.</small>
+</footer>
+
+<script src="vendor/d3.min.js"></script>
+<script src="model.js"></script>
+<script src="life_tree.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
