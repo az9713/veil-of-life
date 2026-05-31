@@ -26,6 +26,7 @@
 
 <!-- ============ JACKPOT METER (fixed) ============ -->
 <div id="jackpotMeter" class="jackpot-meter">
+  <button class="jm-toggle" id="jmToggle" aria-label="Minimize meter" title="Minimize">−</button>
   <div class="jm-label kicker">Your odds of landing here</div>
   <div class="jm-value mono" id="jmValue">1 in 1</div>
   <div class="jm-analogy" id="jmAnalogy">You exist. Start here.</div>
@@ -70,7 +71,12 @@
 
   <!-- Main navigator layout -->
   <div class="nav-layout">
-    <!-- Left: vignette card -->
+    <!-- Tree sidebar: full hierarchy always visible -->
+    <div class="tree-sidebar reveal" id="treeSidebar">
+      <!-- populated by app.js -->
+    </div>
+
+    <!-- Centre: vignette card -->
     <div class="nav-left">
       <div class="vignette-card reveal" id="vignetteCard">
         <!-- populated by app.js -->

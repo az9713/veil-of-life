@@ -120,12 +120,15 @@
   function updateJackpotMeter(node) {
     const odds = node.cumulativeOdds || 1;
     const exp = node.cumulativeExponent || 0;
-    $("#jmValue").innerHTML = formatOdds(odds);
+    const valueEl = $("#jmValue");
+    valueEl.innerHTML = formatOdds(odds);
+    // pulse animation — restart by removing and re-adding class
+    valueEl.classList.remove("pulse");
+    void valueEl.offsetWidth;
+    valueEl.classList.add("pulse");
     $("#jmAnalogy").textContent = node.analogy || "You exist. Start here.";
-    // bar width: log scale from 100% (exp=0) to 5% (exp=40+)
     const barW = Math.max(3, 100 - exp * 2.4);
     $("#jmBar").style.width = barW + "%";
-    // color shift: ember at high odds → red-gold at low odds
     $("#jmBar").style.background = exp > 20
       ? `linear-gradient(90deg,#4a0e0e,var(--ember))`
       : `linear-gradient(90deg,var(--ember-lo),var(--gold))`;
@@ -153,7 +156,14 @@
   /* ---- render vignette card ---- */
   function renderVignette(node) {
     const el = $("#vignetteCard");
-    el.className = "vignette-card reveal in";
+    // kingdom accent: use path[1] (top-level kingdom we're under)
+    const kingdomNode = path.length > 1 ? path[1] : null;
+    const kingdomClass = kingdomNode ? `kingdom-${kingdomNode.id}` : "";
+    el.className = `vignette-card reveal in ${kingdomClass}`;
+    // restart appear animation
+    el.classList.remove("vc-appear");
+    void el.offsetWidth;
+    el.classList.add("vc-appear");
     if (node.isMollickNode) el.classList.add("mollick-node");
 
     const d = node.topDraw;
@@ -311,12 +321,110 @@
     if (nav) nav.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  /* ---- find a node by id anywhere in the tree ---- */
+  function findNodeById(node, id) {
+    if (node.id === id) return node;
+    if (node.children) {
+      for (const c of node.children) {
+        const found = findNodeById(c, id);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  /* ---- build the full root→target path ---- */
+  function buildPath(node, target, current = []) {
+    const p = [...current, node];
+    if (node.id === target.id) return p;
+    if (node.children) {
+      for (const c of node.children) {
+        const r = buildPath(c, target, p);
+        if (r) return r;
+      }
+    }
+    return null;
+  }
+
+  /* ---- navigate directly to any node in the tree ---- */
+  function navigateToNode(target) {
+    const newPath = buildPath(T, target);
+    if (newPath) {
+      path = newPath;
+      renderAll();
+      const nav = $("#navigator");
+      if (nav) nav.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  /* ---- render the full-tree sidebar ---- */
+  function renderTreeSidebar() {
+    const el = $("#treeSidebar");
+    if (!el) return;
+
+    const currentNode = path[path.length - 1];
+    const pathIds = new Set(path.map(n => n.id));
+
+    function renderNode(node, depth) {
+      const isCurrent  = node.id === currentNode.id;
+      const isAncestor = pathIds.has(node.id) && !isCurrent;
+      const isMollick  = !!node.isMollickNode;
+      const isUnit     = !!node.unitProblem;
+      const hasKids    = node.children && node.children.length > 0;
+
+      const cls = ["ts-node",
+        isCurrent  ? "ts-current"  : "",
+        isAncestor ? "ts-ancestor" : "",
+        isMollick  ? "ts-mollick"  : "",
+        isUnit     ? "ts-unit"     : "",
+      ].filter(Boolean).join(" ");
+
+      const icon = isCurrent ? "▶" : (hasKids ? "└" : "·");
+      let pct = "";
+      if (node.shareOfParent != null && node.shareOfParent < 1) {
+        pct = `<span class="ts-pct">${formatShare(node.shareOfParent)}</span>`;
+      }
+      const star = isMollick ? `<span class="ts-star">★</span>` : "";
+
+      const wrapOpen  = isMollick ? `<div class="ts-mollick-wrap">` : "";
+      const wrapClose = isMollick ? `</div>` : "";
+
+      let html = `${wrapOpen}<div class="${cls}" data-id="${node.id}" style="--depth:${depth}">
+        <span class="ts-icon">${icon}</span>
+        <span class="ts-label">${node.label}</span>${pct}${star}
+      </div>`;
+
+      if (hasKids) {
+        for (const child of node.children) {
+          html += renderNode(child, depth + 1);
+        }
+      }
+      html += wrapClose;
+      return html;
+    }
+
+    el.innerHTML = `
+      <div class="ts-head">Life Tree</div>
+      <div class="ts-subhead">Click any level to explore</div>
+      ${renderNode(T, 0)}
+    `;
+
+    // click handlers — navigate directly to any node
+    $$(".ts-node:not(.ts-unit)", el).forEach(item => {
+      item.addEventListener("click", () => {
+        const target = findNodeById(T, item.dataset.id);
+        if (target) navigateToNode(target);
+      });
+    });
+  }
+
   /* ---- render all navigator components ---- */
   function renderAll() {
     const node = path[path.length - 1];
     renderBreadcrumb();
     renderVignette(node);
     renderChildren(node);
+    renderTreeSidebar();
     updateJackpotMeter(node);
     // update draw level label
     const drawLabel = $("#drawLevelLabel");
@@ -353,14 +461,15 @@
     const el = $("#emergenceTimeline");
     if (!el) return;
 
-    const eventsHtml = EMERGENCE_EVENTS.map(ev => {
+    const eventsHtml = EMERGENCE_EVENTS.map((ev, i) => {
       const pos = myaToPos(ev.mya);
+      const above = i % 2 === 0; // alternate above / below the scale line
       const timeLabel = ev.mya >= 1000 ? `${(ev.mya/1000).toFixed(1)} Bya`
                        : ev.mya >= 1 ? `${Math.round(ev.mya)} Mya`
                        : `${Math.round(ev.mya * 1000)} kya`;
-      return `<div class="et-event" style="left:${pos}%">
+      return `<div class="et-event ${above ? 'et-above' : 'et-below'}" style="left:${pos}%">
         <div class="et-dot" style="border-color:${ev.color};background:var(--ink)"></div>
-        <div class="et-line" style="background:${ev.color}30"></div>
+        <div class="et-line" style="background:${ev.color}55"></div>
         <div class="et-label">
           <span class="et-name">${ev.label}</span>
           <span class="et-time">${timeLabel}</span>
@@ -371,12 +480,12 @@
     el.innerHTML = `
       <div class="et-scale">${eventsHtml}</div>
       <div class="et-axis-labels">
-        <span>← 4 billion years ago</span>
-        <span>← older · recent →</span>
-        <span>Today →</span>
+        <span>← older</span>
+        <span>· logarithmic scale ·</span>
+        <span>recent →</span>
       </div>
-      <p style="margin-top:28px;color:var(--bone-faint);font-size:14px;font-style:italic">
-        Logarithmic scale. The recency of complex life — and the 3.8 billion years of microbial accumulation before it — is the visual argument for the lottery's result.
+      <p style="margin-top:24px;color:var(--bone-faint);font-size:14px;font-style:italic">
+        3.8 billion years of microbial accumulation before complex life — the visual argument for the lottery's result.
       </p>
     `;
   }
@@ -437,6 +546,8 @@
       </div>
       <div class="fate">${d.philosophicalNote}</div>
     `;
+    void ticket.offsetWidth;
+    ticket.classList.add("ticket-appear");
   }
 
   function drawHumanLife(ticket, lot) {
@@ -485,6 +596,8 @@
       </div>
       <div class="fate">${fate}</div>
     `;
+    void ticket.offsetWidth;
+    ticket.classList.add("ticket-appear");
   }
 
   function updateDrawTally() {
@@ -516,6 +629,18 @@
     renderAll();
     renderEmergenceTimeline();
     observe();
+
+    // jackpot meter toggle
+    const jmMeter = document.getElementById("jackpotMeter");
+    const jmToggle = document.getElementById("jmToggle");
+    if (jmToggle && jmMeter) {
+      jmToggle.addEventListener("click", () => {
+        jmMeter.classList.toggle("jm-mini");
+        const mini = jmMeter.classList.contains("jm-mini");
+        jmToggle.textContent = mini ? "+" : "−";
+        jmToggle.title = mini ? "Expand" : "Minimize";
+      });
+    }
 
     // draw buttons
     $("#drawBtn").addEventListener("click", () => {
