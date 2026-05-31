@@ -2,6 +2,8 @@
 
 *If you were drawn at random from every living thing that has ever existed on Earth — what would you be?*
 
+https://github.com/user-attachments/assets/18495d78-31ec-4639-bcc5-628e6aaf45ec
+
 This project extends Ethan Mollick's [**Veil of History**](https://veil-of-history.netlify.app) outward from human history to the full 3.8-billion-year history of life on Earth. The Veil of History asks: *given you are human, which human would you be?* The Veil of Life asks the prior question: *how improbable is it that you are human at all?*
 
 The answer, at every level, is the same: almost certainly something smaller, shorter-lived, and more anonymous than the example that first comes to mind.
